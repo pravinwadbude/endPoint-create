@@ -1,0 +1,72 @@
+// const xyz = require("http");
+
+// const server = xyz.createServer((request, response) => {
+//     console.log("request:",request);
+
+//   if (request.url === "/") {
+//     response.end("Hello my world");
+//   }
+// });
+
+// server.listen(5500, ()=>{
+//     console.log("Server is running...");
+
+// });
+
+const express = require("express");
+const mysql = require("mysql2");
+
+const result = express();
+
+const mydb = mysql.createConnection({
+  host: "localhost",
+  user: "root",
+  password: "12345",
+  database: "myprojectdb",
+});
+
+mydb.connect((error) => {
+  if (error) {
+    console.error("Database connection failed hua:", error);
+    return;
+  }
+  console.log("succeessfully Connected ho gya MySQL database se.");
+});
+
+result.get('/',(_, response) => {
+    response.send("Hello my world");
+});
+
+result.get("/users",(_, response) =>{
+    mydb.query("SELECT * FROM users", (error, output) =>{
+        if(error) {
+            response.send("Error fetching users");
+            return;
+        }
+        response.json(output);
+    });
+});
+
+result.listen(5500, () => {
+  console.log("Server chal rha h 5500");
+});
+
+
+
+// result.use((req, res) => {
+//   if (req.url === '/' && req.method === 'GET') {
+//     res.send("Hello my world");
+//   } else if (req.url === '/users' && req.method === 'GET') {
+//     mydb.query("SELECT * FROM users", (error, output) => {
+//       if (error) {
+//         res.send("Error fetching users");
+//         return;
+//       }
+//       res.json(output);
+//     });
+//   } else {
+//     res.send("Route not found");
+//   }
+// });
+
+
